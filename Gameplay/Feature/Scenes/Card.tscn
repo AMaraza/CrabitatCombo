@@ -11,6 +11,15 @@ scale = Vector2(0.8, 0.8)
 script = ExtResource("1_hjqo6")
 card_image = NodePath("CardImage")
 
+[node name="OutlineRect" type="ColorRect" parent="." unique_id=1347216452]
+visible = false
+offset_left = -105.0
+offset_top = -140.0
+offset_right = 105.0
+offset_bottom = 140.0
+mouse_filter = 2
+color = Color(0.24808136, 0.69367117, 3.85046e-07, 1)
+
 [node name="CardImage" type="Sprite2D" parent="." unique_id=1875299250]
 position = Vector2(-6.67572e-06, 3.8146973e-06)
 scale = Vector2(0.23939395, 0.24)

@@ -132,8 +132,8 @@ func draw_card(card_drawn = null, face_down: bool = true):
 	var new_card = card_scene.instantiate()
 	new_card.card_data = card_drawn
 	
-	# Apply visibility rule right away before moving the card
-	new_card.set_face_down(face_down)
+	# Apply visibility rule right away before moving the card (animate = false on spawn)
+	new_card.set_face_down(face_down, false)
 	
 	# Draw from the deck location set at the const DECK_POSITION
 	new_card.global_position = Vector2(DECK_POSITION[0], DECK_POSITION[1])

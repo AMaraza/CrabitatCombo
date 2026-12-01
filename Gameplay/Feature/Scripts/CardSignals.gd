@@ -9,11 +9,13 @@ var card_data: Resource
 var is_face_down: bool = false
 # Tracks if combo card already gave a draw for aquarium deck
 var has_used_combo_draw: bool = false
+var flip_tween: Tween
 
+@onready var outline_rect: ColorRect = get_node_or_null("OutlineRect")
 @export var card_image: Sprite2D
 # Reference to Aquarium card back
 @export var card_back_texture: Texture2D = preload("res://Gameplay/Feature/Assets/AquariumCardBack.png")
-
+@export var main_deck_back_texture: Texture2D = preload("res://Gameplay/Feature/Assets/CardBack.png")
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -22,9 +24,42 @@ func _ready() -> void:
 	update_visuals()
 
 
-func set_face_down(face_down: bool) -> void:
+func set_face_down(face_down: bool, animate: bool = true) -> void:
+	# Inital spawning of crab is instant and adopting adds card flip animation
+	if is_face_down == face_down and not animate:
+		update_visuals()
+		return
+	
 	is_face_down = face_down
-	update_visuals()
+	
+	if not animate or not is_inside_tree():
+		update_visuals()
+		return
+	
+	if flip_tween and flip_tween.is_running():
+		flip_tween.kill()
+	
+	var target_scale_x = abs(scale.x) if scale.x != 0 else 0.6
+	var input_mgr = get_node_or_null("../../TurnManager")
+	if input_mgr and input_mgr.has_method("begin_animation"):
+		input_mgr.begin_animation()
+	
+	flip_tween = create_tween()
+	# Sets first half of the flip to start slowly and accelerate as the card turns edge-on
+	flip_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	# Shrinks the card's horizontal scale making the card appear to rotate perpendicular
+	flip_tween.tween_property(self, "scale:x", 0.0, 0.11)
+	# When the card shrinks to 0, swaps the sprite texture between the card back and hermit front
+	flip_tween.tween_callback(update_visuals)
+	# Changes the curve for the second half so the card decelerates smoothly as it finishes turning face-up
+	flip_tween.set_ease(Tween.EASE_OUT)
+	# Expands the card back out to its normal width over 0.11 seconds, revealing the new texture
+	flip_tween.tween_property(self, "scale:x", target_scale_x, 0.11)
+	# Once the card is fully expanded, notifies TurnManager of animation completion and unlocks player input
+	flip_tween.tween_callback(func():
+		if input_mgr and input_mgr.has_method("end_animation"):
+			input_mgr.end_animation()
+	)
 
 
 func update_visuals() -> void:
@@ -32,14 +67,18 @@ func update_visuals() -> void:
 		return
 		
 	if is_face_down:
-		card_image.texture = card_back_texture
-	else:
+		if card_data is HermitCardData:
+			card_image.texture = card_back_texture
+		else:
+			card_image.texture = main_deck_back_texture
+	elif card_data:
 		card_image.texture = card_data.card_image
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(_delta: float) -> void:
-	pass
+# Helper method for use with outline shader attached to CardImage Material
+func set_outline(enabled: bool) -> void:
+	if outline_rect:
+		outline_rect.visible = enabled
 
 
 func _on_area_2d_mouse_entered() -> void:

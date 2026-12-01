@@ -18,12 +18,27 @@ var active_opponents: Array[String] = []
 var popup_tween: Tween
 var is_game_over: bool = false
 var is_first_turn: bool = true
+var active_animations: int = 0
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if turn_popup_label:
 		turn_popup_label.visible = false
 	start_player_turn()
+
+
+# Animation tracking so that players cannot accidently 
+# click decks or drag cards mid-animation
+func begin_animation() -> void:
+	active_animations += 1
+
+
+func end_animation() -> void:
+	active_animations = max(0, active_animations - 1)
+
+
+func is_animating() -> bool:
+	return active_animations > 0
 
 
 # Displays a temporary banner message on screen with a smooth fade
@@ -108,7 +123,7 @@ func set_player_controls_enabled(enabled: bool) -> void:
 
 # Helper function for other scripts to check before allowing clicks or drags
 func is_player_turn() -> bool:
-	return current_turn == TurnOwner.PLAYER and not is_game_over
+	return current_turn == TurnOwner.PLAYER and not is_game_over and active_animations == 0
 
 
 # Helper function to return the current list of opponents

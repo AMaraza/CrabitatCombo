@@ -109,20 +109,14 @@ func discard_entire_hand() -> void:
 	var cards_to_discard = player_hand.player_hand.duplicate()
 	player_hand.player_hand.clear()
 	
-	for card in cards_to_discard:
-		if main_discard_slot and card_movement:
-			# Move card visually to the discard pile with matching scale and z-index
-			card.position = main_discard_slot.position
-			card.scale = Vector2(card_movement.CARD_NORMAL_SCALE, card_movement.CARD_NORMAL_SCALE)
-			
-			card_movement.discard_z_index_tracker += 1
-			card.z_index = card_movement.discard_z_index_tracker
-			
-			# Lock the card so it behaves like a discarded card
-			card.card_in_slot = main_discard_slot
-			card.get_node("Area2D/CollisionShape2D").disabled = true
+	for i in range(cards_to_discard.size()):
+		var card = cards_to_discard[i]
+		if card_movement:
+			# Create a short one-shot timer that helps create a cascading effect
+			get_tree().create_timer(i * 0.04).timeout.connect(func():
+				card_movement.animate_card_to_discard(card)
+			)
 		else:
-			# queue_free built in and removes a node safely at the end of the frame
 			card.queue_free()
 
 

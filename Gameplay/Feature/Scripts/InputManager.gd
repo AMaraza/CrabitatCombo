@@ -17,6 +17,7 @@ func _ready() -> void:
 	draw_deck_reference = $"../DrawDeck"
 	aquarium_deck_reference = $"../AquariumDeck"
 
+
 func _input(event):
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.is_pressed():
