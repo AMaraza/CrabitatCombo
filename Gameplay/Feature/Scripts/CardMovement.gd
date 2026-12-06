@@ -80,9 +80,11 @@ func start_drag(card):
 	card_type = card.card_data.card_type
 	card.scale = Vector2(CARD_NORMAL_SCALE, CARD_NORMAL_SCALE)
 	card.z_index = 1000 # Keep card on top while dragging
+	highlight_valid_drop_zones(card, true)
 
 # Need to add difference between discard slot, habitat slot, playing area slot
 func finish_drag():
+	highlight_valid_drop_zones(null, false)
 	var card_slot_found = raycast_check_for_card_slot()
 	var check = rule_validator.can_drop_card_on_slot(card_being_dragged, card_slot_found)
 	# If cannot be dragged to location, call popup message based on location
@@ -211,6 +213,8 @@ func slot_card(card_slot_found):
 		if col_shape:
 			col_shape.disabled = true
 		animate_card_to_slot(dragged_card, card_slot_found, PLAYING_FIELD_SCALE, 5)
+	
+	rule_validator.refresh_board_visuals()
 
 
 func connect_card_signals(card):
@@ -326,6 +330,9 @@ func get_matching_combo_slots(combo_card: Node2D) -> Array[Node2D]:
 	if combo_card.card_data.card_type != CardData.CardType.COMBO_CARD:
 		return matched_slots
 	
+	var wild_slots: Array[Node2D] = []
+	
+	# Pass 1: Find the exact matching crabitat cards first, and collect Wild cards separately
 	for slot in card_slots:
 		# Safely check that both the slot and the card inside it exist
 		if not is_instance_valid(slot) or not is_instance_valid(slot.card):
@@ -338,6 +345,11 @@ func get_matching_combo_slots(combo_card: Node2D) -> Array[Node2D]:
 		# --------------------
 		
 		if slot.card.card_data.card_type == CardData.CardType.CRABITAT_CARD:
+			# Check if this card is a Wild card
+			if slot.card.card_data.card_name.to_lower() == "wild":
+				wild_slots.append(slot)
+				continue
+				
 			for assoc_card in combo_card.card_data.associated_crabitat_cards:
 				if assoc_card and slot.card.card_data.card_name == assoc_card.card_name:
 					matched_slots.append(slot)
@@ -345,6 +357,13 @@ func get_matching_combo_slots(combo_card: Node2D) -> Array[Node2D]:
 		
 		# Stop 2 required pieces have been found
 		if matched_slots.size() == 2:
+			return matched_slots
+			
+	# Pass 2: Fill any remaining needed pieces (up to 2 total) using Wild cards on field
+	for w_slot in wild_slots:
+		if matched_slots.size() < 2:
+			matched_slots.append(w_slot)
+		else:
 			break
 
 	return matched_slots
@@ -368,6 +387,28 @@ func set_combo_highlight(combo_card: Node2D, enable: bool) -> void:
 			if is_instance_valid(slot) and is_instance_valid(slot.card):
 				# Glowing green outline to indicate combo readiness
 				slot.card.set_outline(true)
+
+
+func highlight_valid_drop_zones(card: Node2D, enable: bool) -> void:
+	var all_slots: Array[Node2D] = []
+	all_slots.append_array(card_slots)
+	
+	var main_discard_slot = get_node_or_null("../DiscardPiles/MainDeckDiscard")
+	if main_discard_slot and main_discard_slot not in all_slots:
+		all_slots.append(main_discard_slot)
+	
+	for slot in all_slots:
+		if not is_instance_valid(slot):
+			continue
+		if not enable or not is_instance_valid(card):
+			slot.modulate = Color.WHITE
+			continue
+		
+		var check = rule_validator.can_drop_card_on_slot(card, slot)
+		if check.valid:
+			slot.modulate = Color(0.55, 1.35, 0.55) # Glowing green valid zone
+		else:
+			slot.modulate = Color.WHITE
 
 
 # Executes the combo: discards the 2 matched cards, 
@@ -408,6 +449,10 @@ func play_combo_card_from_hand(combo_card: Node2D) -> bool:
 	
 	# Smoothly bring the remaining slots and their cards together
 	recenter_playing_field_slots(0.25, combo_card)
+	
+	if rule_validator:
+		rule_validator.show_event_feedback("Combo Completed: " + combo_card.card_data.card_name + " (Aquarium Draw Ready!)")
+		rule_validator.refresh_board_visuals()
 	
 	return true
 

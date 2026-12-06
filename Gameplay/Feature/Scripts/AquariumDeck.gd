@@ -5,6 +5,11 @@ const CARD_DATABASE_PATH = "res://card_database.gd"
 const CARD_DRAW_SPEED = 0.3
 const DECK_POSITION = [1325, 700]
 
+@onready var count_label: Label = get_node_or_null("CountLabel")
+# Reference to the CardMovement script to access the shared 'card_slots' array
+@onready var card_movement = $"../CardMovement"
+@onready var rule_validator = $"../RuleValidator"
+
 var card_database
 var discard_deck = []
 var current_card = 0
@@ -13,18 +18,22 @@ var playing_deck = []
 # Tracks if we are still dealing the setup card
 var is_initial_deal: bool = true
 
-# Reference to the CardMovement script to access the shared 'card_slots' array
-@onready var card_movement = $"../CardMovement"
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	card_database = preload(CARD_DATABASE_PATH)
-	#populate_deck()
-	populate_spoofed_deck()
+	populate_deck()
+	#populate_spoofed_deck()
 	
 	# Use deferred call to give other modes (like PlayerHand) a fram to initialize
 	# their sizes and variables before drawing cards.
 	deal_starting_hermit.call_deferred()
+
+
+# Helper function to track the number of cards in deck
+func update_deck_count() -> void:
+	if count_label:
+		count_label.text = str(playing_deck.size())
 
 
 func deal_starting_hermit():
@@ -66,6 +75,7 @@ func populate_deck():
 				playing_deck.append(card)
 			
 	playing_deck.shuffle()
+	update_deck_count()
 
 
 func populate_spoofed_deck():
@@ -74,6 +84,7 @@ func populate_spoofed_deck():
 	playing_deck.append(card_database.HERMIT_CRABS[0])
 	playing_deck.append(card_database.HERMIT_CRABS[1])
 	playing_deck.append(card_database.HERMIT_CRABS[2])
+	update_deck_count()
 
 
 func draw_card(card_drawn = null, face_down: bool = true):
@@ -101,7 +112,7 @@ func draw_card(card_drawn = null, face_down: bool = true):
 	if valid_combo_card != null:
 		# Mark this specific card as used before proceeding with the draw
 		valid_combo_card.has_used_combo_draw = true
-		print("Combo draw claimed using card: ", valid_combo_card.card_data.card_name)
+		rule_validator.show_event_feedback("Used " + valid_combo_card.card_data.card_name + " to draw an Aquarium card!")
 
 	# If no specific card was passed, default to drawing the top card
 	if card_drawn == null:
@@ -160,6 +171,9 @@ func draw_card(card_drawn = null, face_down: bool = true):
 
 	# Turn off card collision so it acts like a placed card
 	new_card.get_node("Area2D/CollisionShape2D").disabled = true
+	
+	update_deck_count()
+	rule_validator.refresh_board_visuals()
 
 
 func find_empty_habitat_slot():

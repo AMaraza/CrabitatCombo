@@ -75,6 +75,19 @@ func update_visuals() -> void:
 		card_image.texture = card_data.card_image
 
 
+func set_playable_state(can_play: bool) -> void:
+	if card_in_slot != null:
+		modulate = Color.WHITE
+		return
+	modulate = Color.WHITE if can_play else Color(0.6, 0.6, 0.65, 1.0)
+
+
+func set_combo_draw_ready(is_ready: bool) -> void:
+	# Subtle golden tint on slotted Combo cards that still have an unused Aquarium draw
+	if card_image:
+		card_image.modulate = Color(1.25, 1.15, 0.7) if is_ready else Color.WHITE
+
+
 # Helper method for use with outline shader attached to CardImage Material
 func set_outline(enabled: bool) -> void:
 	if outline_rect:

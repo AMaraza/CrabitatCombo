@@ -12,6 +12,7 @@ var active_opponents: Array[String] = []
 @onready var draw_discard_button = $"../DrawDiscardButton"
 @onready var redraw_hand_button = $"../RedrawHandButton"
 @onready var draw_deck = $"../DrawDeck"
+@onready var turn_status_label: Label = get_node_or_null("../CanvasLayer/TurnStatusLabel")
 
 # Reference for popup
 @onready var turn_popup_label: Label = $"../CanvasLayer/TurnPopupLabel"
@@ -75,6 +76,9 @@ func start_player_turn() -> void:
 	if action_points:
 		action_points.reset_action_points()
 	
+	if turn_status_label:
+		turn_status_label.text = "Active Turn: Player 1"
+	
 	# Skip on the very first turn since DrawDeck.deal_starting_hand() already deals 6 cards
 	if is_first_turn:
 		is_first_turn = false
@@ -103,6 +107,9 @@ func start_bot_turn() -> void:
 	set_player_controls_enabled(false)	
 	emit_signal("turn_changed", false)
 	show_turn_popup("BOT'S TURN")
+	
+	if turn_status_label:
+		turn_status_label.text = "Active Turn: Bot"
 	
 	# Simulate bot thinking/taking actions
 	await get_tree().create_timer(2.0).timeout

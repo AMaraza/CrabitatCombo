@@ -10,6 +10,7 @@ const MATCHING_CRABS_TO_WIN: int = 3
 @onready var card_movement = $"../CardMovement"
 @onready var main_discard_slot = $"../DiscardPiles/MainDeckDiscard"
 @onready var rule_validator = $"../RuleValidator"
+@onready var habitat_status_label: Label = get_node_or_null("../CanvasLayer/HabitatStatusLabel")
 
 
 var current_action_points: int = 0
@@ -20,6 +21,9 @@ func _ready() -> void:
 	# Start with full action points matching the number of blue balls assigned
 	current_action_points = action_point_icons.size()
 	update_action_point_visuals()
+	
+	if habitat_status_label:
+		habitat_status_label.text = "Adopted Crabs: 1"
 
 
 # Updates visibility of the blue balls (representing action points) on screen
@@ -27,6 +31,7 @@ func update_action_point_visuals() -> void:
 	for i in range(action_point_icons.size()):
 		if action_point_icons[i]:
 			action_point_icons[i].visible = i < current_action_points
+			rule_validator.refresh_board_visuals()
 
 
 # Call this at the start of a player's turn to refill points
@@ -62,7 +67,7 @@ func _on_adopt_crab_button_pressed() -> void:
 	# Spend the point and flip the card face up
 	if spend_action_point():
 		card_to_flip.set_face_down(false)
-		print("Adopted crab: ", card_to_flip.card_data.card_name)
+		rule_validator.show_event_feedback("Adopted Crab: " + card_to_flip.card_data.card_name + "!")
 		
 		# Check if this adoption wins the game
 		check_victory_condition()
@@ -161,6 +166,9 @@ func check_victory_condition() -> void:
 		if crab_name_counts[c_name] >= MATCHING_CRABS_TO_WIN:
 			trigger_victory("VICTORY! YOU WIN!")
 			return
+	
+	if habitat_status_label:
+		habitat_status_label.text = "Adopted Crabs: "+ str(total_adopted) + " / " + str(TOTAL_CRABS_TO_WIN)
 
 
 func trigger_victory(win_message: String) -> void:

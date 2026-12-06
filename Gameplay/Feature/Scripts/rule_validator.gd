@@ -17,23 +17,32 @@ func _ready() -> void:
 		feedback_label.visible = false
 
 
-# Displays an on-screen banner explaining why an action was rejected
-func show_rejection_feedback(reason: String, duration: float = 4.0) -> void:
-	print("Action Rejected: ", reason)
+func show_feedback(message: String, color: Color = Color(1.0, 0.35, 0.35), duration: float = 3.0) -> void:
+	print("Feedback: ", message)
 	if not feedback_label:
 		return
 	
 	if feedback_tween and feedback_tween.is_running():
 		feedback_tween.kill()
 	
-	feedback_label.text = reason
-	feedback_label.visible = true
+	feedback_label.text = message
+	feedback_label.modulate = color
 	feedback_label.modulate.a = 1.0
+	feedback_label.visible = true
 	
 	feedback_tween = create_tween()
 	feedback_tween.tween_interval(duration)
 	feedback_tween.tween_property(feedback_label, "modulate:a", 0.0, 0.3)
 	feedback_tween.tween_callback(func(): feedback_label.visible = false)
+
+
+# Displays an on-screen banner explaining why an action was rejected
+func show_rejection_feedback(reason: String, duration: float = 4.0) -> void:
+	show_feedback(reason, Color(1.0, 0.35, 0.35), duration)
+
+
+func show_event_feedback(message: String, duration: float = 4.0) -> void:
+	show_feedback(message, Color(1.0, 0.35, 0.35), duration)
 
 
 # Helper to block actions when it isn't the player's turn or a popup is open
@@ -91,8 +100,8 @@ func can_drop_card_on_slot(card: Node2D, slot: Node2D) -> Dictionary:
 	if slot.card_in_slot:
 		return { "valid": false, "reason": "That playing slot is already occupied!" }
 	
-	if data.card_type == CardData.CardType.COMBO_CARD:
-		return {"valid": false, "reason": "Click a Combo Card in your hand when its matching cards are on the field!"}
+	#if data.card_type == CardData.CardType.COMBO_CARD:
+		#return {"valid": false, "reason": "Click a Combo Card in your hand when its matching cards are on the field!"}
 	
 	if data.card_type == CardData.CardType.ABILITY_CARD or data.card_type == CardData.CardType.TRAP_CARD:
 		return { "valid": false, "reason": "Ability and Trap cards must be placed in the discard pile to activate!" }
@@ -171,3 +180,41 @@ func can_redraw_hand() -> Dictionary:
 		return { "valid": false, "reason": "Your hand is empty! You must have at least 1 card in hand to redraw!" }
 	
 	return { "valid": true, "reason": "" } # Complete action no message
+
+
+func refresh_board_visuals() -> void:
+	# Update playable/unplayable dimming for cards in PlayerHand
+	if player_hand and card_movement:
+		var has_ap: bool = action_points and action_points.current_action_points >= 1
+		for card in player_hand.player_hand:
+			if not is_instance_valid(card) or card.card_data == null:
+				continue
+			
+			var can_use: bool = false
+			match card.card_data.card_type:
+				CardData.CardType.CRABITAT_CARD:
+					# Playable if there's an empty field slot OR player has 1 AP to discard
+					var has_empty_slot = false
+					for s in card_movement.get_active_playing_field_slots():
+						if not s.card_in_slot:
+							has_empty_slot = true
+							break
+					can_use = has_empty_slot or has_ap
+				CardData.CardType.COMBO_CARD:
+					# Playable if 2 matching pieces are on the field OR player has 1 AP to discard
+					var combo_ready = card_movement.get_matching_combo_slots(card).size() >= 2
+					can_use = combo_ready or has_ap
+				CardData.CardType.ABILITY_CARD:
+					# Abilities don't cost AP to drop in discard
+					can_use = true
+				CardData.CardType.TRAP_CARD:
+					can_use = has_ap
+					
+			card.set_playable_state(can_use)
+			
+	# Highlight slotted Combo cards that still have an unused Aquarium draw
+	if card_movement:
+		for slot in card_movement.card_slots:
+			if is_instance_valid(slot) and is_instance_valid(slot.card) and slot.card.card_data:
+				if slot.card.card_data.card_type == CardData.CardType.COMBO_CARD:
+					slot.card.set_combo_draw_ready(not slot.card.has_used_combo_draw)

@@ -39,6 +39,23 @@ script = ExtResource("1_fqjow")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1034048091]
 
+[node name="TurnStatusLabel" type="Label" parent="CanvasLayer" unique_id=91975131]
+offset_left = 27.0
+offset_top = 31.0
+offset_right = 67.0
+offset_bottom = 54.0
+theme_override_colors/font_color = Color(0.8862745, 0.4627451, 0.007843138, 1)
+theme_override_fonts/font = ExtResource("2_qja8p")
+theme_override_font_sizes/font_size = 48
+
+[node name="HabitatStatusLabel" type="Label" parent="CanvasLayer" unique_id=1738934628]
+offset_left = 1340.0
+offset_top = 849.0
+offset_right = 1380.0
+offset_bottom = 872.0
+theme_override_fonts/font = ExtResource("2_qja8p")
+theme_override_font_sizes/font_size = 20
+
 [node name="FeedbackLabel" type="Label" parent="CanvasLayer" unique_id=921764195]
 visible = false
 anchors_preset = 7
@@ -111,6 +128,7 @@ size_flags_horizontal = 4
 size_flags_vertical = 4
 
 [node name="GameOverOverlay" type="ColorRect" parent="CanvasLayer" unique_id=50436385]
+visible = false
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -344,6 +362,15 @@ collision_mask = 4
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DrawDeck/Area2D" unique_id=32757665]
 shape = SubResource("RectangleShape2D_74n7r")
 
+[node name="CountLabel" type="Label" parent="DrawDeck" unique_id=254438080]
+offset_left = 69.99999
+offset_top = 108.74999
+offset_right = 110.0
+offset_bottom = 141.75
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("8_d7rro")
+theme_override_font_sizes/font_size = 30
+
 [node name="AquariumDeck" type="Node2D" parent="." unique_id=861988459]
 position = Vector2(1325, 700)
 scale = Vector2(0.8, 0.8)
@@ -360,6 +387,15 @@ collision_mask = 8
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AquariumDeck/Area2D" unique_id=1374341171]
 scale = Vector2(0.99999964, 0.99999964)
 shape = SubResource("RectangleShape2D_nrxls")
+
+[node name="CountLabel" type="Label" parent="AquariumDeck" unique_id=670176624]
+offset_left = 111.24999
+offset_top = 68.74999
+offset_right = 151.25
+offset_bottom = 98.74999
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("2_qja8p")
+theme_override_font_sizes/font_size = 30
 
 [node name="DiscardPiles" type="Node2D" parent="." unique_id=128485854]
 

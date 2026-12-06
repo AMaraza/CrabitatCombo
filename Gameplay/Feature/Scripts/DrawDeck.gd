@@ -6,20 +6,27 @@ const CARD_DRAW_SPEED = 0.3
 const DECK_POSITION = [1100, 700]
 const MAX_HAND_SIZE: int = 6
 
+@onready var count_label: Label = get_node_or_null("CountLabel")
+@onready var rule_validator = $"../RuleValidator"
+
 var card_database
 var discard_deck = []
-#var current_card = 0
 var playing_deck = []
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	card_database = preload(CARD_DATABASE_PATH)
-	#populate_deck()
-	populate_spoofed_deck()
+	populate_deck()
+	#populate_spoofed_deck()
 	
 	# Use deferred call to give other modes (like PlayerHand) a fram to initialize
 	# their sizes and variables before drawing cards.
 	deal_starting_hand.call_deferred()
+
+# Helper function to track the number of cards in deck
+func update_deck_count() -> void:
+	if count_label:
+		count_label.text = str(playing_deck.size())
 
 
 func deal_starting_hand():
@@ -73,6 +80,7 @@ func populate_deck():
 				playing_deck.append(card)
 			
 	playing_deck.shuffle()
+	update_deck_count()
 	
 func populate_spoofed_deck():
 	playing_deck.clear()
@@ -84,6 +92,7 @@ func populate_spoofed_deck():
 	playing_deck.append(card_database.COMBO_CARDS[6])
 	playing_deck.append(card_database.COMBO_CARDS[7])
 	playing_deck.append(card_database.CRABITAT_CARDS[0])
+	update_deck_count()
 
 
 func draw_card():
@@ -129,12 +138,6 @@ func draw_card():
 			new_card.z_index = 10
 			new_card.set_face_down(false, true)
 	)
-	#var max_cards = playing_deck.size()
-	#
-	#if current_card < max_cards - 1:
-		##print(playing_deck[current_card])
-		#current_card += 1
-		#discard_deck.append(playing_deck[current_card])
-	#else:
-		#print("deck empty")
-		#current_card = 0
+	
+	update_deck_count()
+	rule_validator.refresh_board_visuals()
