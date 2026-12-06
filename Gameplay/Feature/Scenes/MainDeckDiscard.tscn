@@ -12,10 +12,10 @@ script = ExtResource("1_awymq")
 
 [node name="HighlightRect" type="ColorRect" parent="." unique_id=595297322]
 visible = false
-offset_left = -90.0
-offset_top = -133.0
-offset_right = 89.0
-offset_bottom = 132.0
+offset_left = -112.0
+offset_top = -146.0
+offset_right = 111.0
+offset_bottom = 148.0
 mouse_filter = 2
 color = Color(0.48452926, 1, 0.58383155, 0.45000002)
 
