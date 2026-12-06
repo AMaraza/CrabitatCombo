@@ -9,6 +9,15 @@ size = Vector2(180, 265)
 [node name="CardSlot" type="Node2D" unique_id=920113431]
 script = ExtResource("1_s3ure")
 
+[node name="HighlightRect" type="ColorRect" parent="." unique_id=1908275603]
+visible = false
+offset_left = -90.0
+offset_top = -133.0
+offset_right = 89.0
+offset_bottom = 132.0
+mouse_filter = 2
+color = Color(0.48452926, 1, 0.58383155, 0.45000002)
+
 [node name="CardSlotImage" type="Sprite2D" parent="." unique_id=457796356]
 texture = ExtResource("2_s3ure")
 

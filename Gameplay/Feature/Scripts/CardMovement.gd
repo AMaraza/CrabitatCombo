@@ -400,15 +400,16 @@ func highlight_valid_drop_zones(card: Node2D, enable: bool) -> void:
 	for slot in all_slots:
 		if not is_instance_valid(slot):
 			continue
+		var highlight_rect = slot.get_node_or_null("HighlightRect")
+		if not highlight_rect:
+			continue
+		
 		if not enable or not is_instance_valid(card):
-			slot.modulate = Color.WHITE
+			highlight_rect.visible = false
 			continue
 		
 		var check = rule_validator.can_drop_card_on_slot(card, slot)
-		if check.valid:
-			slot.modulate = Color(0.55, 1.35, 0.55) # Glowing green valid zone
-		else:
-			slot.modulate = Color.WHITE
+		highlight_rect.visible = check.valid
 
 
 # Executes the combo: discards the 2 matched cards, 
