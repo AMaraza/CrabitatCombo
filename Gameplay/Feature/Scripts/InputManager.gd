@@ -51,7 +51,7 @@ func raycast_at_cursor():
 	var result = space_state.intersect_point(parameters)
 	
 	if result.size() > 0:
-		# If selecting a card in hand (e.g., Cavipe), check ALL hits under cursor for a hand card
+		# If selecting a card in hand (Cavipe or Australian), check ALL hits under cursor for a hand card
 		if is_selecting_hand_card:
 			for hit in result:
 				if hit.collider.collision_mask & COLLISION_MASK_CARD:
@@ -61,6 +61,18 @@ func raycast_at_cursor():
 						return
 			$"../RuleValidator".show_rejection_feedback("Click a card in your hand!")
 			return
+		# Normal board clicks: loop through hits to find a Card first (so HabitatSlot doesn't block it!)
+		for hit in result:
+			if hit.collider.collision_mask & COLLISION_MASK_CARD:
+				var card_found = hit.collider.get_parent()
+				if card_found:
+					# Check if player clicked a Hermit Crab in the Habitat Area
+					if card_found.card_in_slot != null and "habitat_slot" in card_found.card_in_slot and card_found.card_in_slot.habitat_slot:
+						if hermit_mgr:
+							hermit_mgr.try_activate_crab_ability(card_found)
+						else:
+							print("Error: HermitAbilityManager node not found in scene!")
+						return
 		
 		var result_collision_mask = result[0].collider.collision_mask
 		# Card clicked use bitwise AND (&) to see if the specific layer flag is set

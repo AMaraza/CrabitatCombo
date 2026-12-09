@@ -18,9 +18,9 @@ static var discard_stack: Array[Dictionary] = []
 # Allows direct card selection for abilities that call for picking a card from your hand
 var pending_hand_selection: Callable = Callable()
 
+## Mostly for using the ability from blueberry or use with australian
 #func _ready() -> void:
 	## Temporary test helper: pre-populate discard pile with a Bot-owned card
-	## Mostly for using the ability from blueberry
 	#spawn_spoofed_discard_cards.call_deferred()
 
 
@@ -153,45 +153,54 @@ func _activate_australian(crab_card: Node2D) -> void:
 		rule_validator.show_rejection_feedback("No Crabitat card in the discard pile to swap with!")
 		return
 	
-	# Find Crabitat cards in player's hand to discard
-	var hand_crabitats: Array[Node2D] = []
+	# Verify the player has at least 1 Crabitat card in hand before entering selection mode
+	var has_hand_crabitat: bool = false
 	for c in player_hand.player_hand:
 		if is_instance_valid(c) and c.card_data and c.card_data.card_type == CardData.CardType.CRABITAT_CARD:
-			hand_crabitats.append(c)
-	
-	if hand_crabitats.is_empty():
+			has_hand_crabitat = true
+			break
+			
+	if not has_hand_crabitat:
 		rule_validator.show_rejection_feedback("You need a Crabitat card in your hand to swap!")
 		return
-	
-	# Prompot player which hand Crabitat card to swap
-	var options: Array[Dictionary] = []
-	for c in hand_crabitats:
-		options.append({
-			"label": "Swap " + c.card_data.card_name + " for " + top_discard_crabitat.card_data.card_name,
-			"callback": func():
-				crab_card.has_used_ability_this_turn = true
-				refresh_hermit_indicators()
+		
+	_prompt_australian_hand_pick(crab_card, top_discard_crabitat)
+
+
+func _prompt_australian_hand_pick(crab_card: Node2D, top_discard_crabitat: Node2D) -> void:
+	start_hand_card_selection(
+		"Australian: Click a Crabitat card in your hand to swap with " + top_discard_crabitat.card_data.card_name + " (or Cancel).",
+		func(chosen_card: Node2D):
+			# Validate that the clicked hand card is actually a Crabitat card
+			if not is_instance_valid(chosen_card) or chosen_card.card_data == null or chosen_card.card_data.card_type != CardData.CardType.CRABITAT_CARD:
+				rule_validator.show_rejection_feedback("Must select a Crabitat card from your hand!")
+				_prompt_australian_hand_pick(crab_card, top_discard_crabitat)
+				return
 				
-				# Discard chosen hand card
-				player_hand.remove_card_from_hand(c)
-				card_movement.animate_card_to_discard(c)
-				
-				# Retrieve top Crabitat card from discard pile into hand
-				for i in range(discard_stack.size() - 1, -1, -1):
-					if discard_stack[i]["card"] == top_discard_crabitat:
-						discard_stack.remove_at(i)
-						break
-						
-				top_discard_crabitat.card_in_slot = null
-				var col = top_discard_crabitat.get_node_or_null("Area2D/CollisionShape2D")
-				if col:
-					col.disabled = false
-				top_discard_crabitat.z_index = 10
-				player_hand.add_card_to_hand(top_discard_crabitat, card_movement.CARD_DEFAULT_SPEED)
-				rule_validator.show_event_feedback("Australian: Swapped for " + top_discard_crabitat.card_data.card_name + "!")
-		})
-	options.append({ "label": "Cancel", "callback": func(): pass })
-	_show_choice_popup("Australian: Choose a Crabitat card to swap with " + top_discard_crabitat.card_data.card_name, options)
+			crab_card.has_used_ability_this_turn = true
+			refresh_hermit_indicators()
+			
+			# Discard chosen hand card
+			player_hand.remove_card_from_hand(chosen_card)
+			card_movement.animate_card_to_discard(chosen_card)
+			
+			# Retrieve top Crabitat card from discard pile into hand
+			for i in range(discard_stack.size() - 1, -1, -1):
+				if discard_stack[i]["card"] == top_discard_crabitat:
+					discard_stack.remove_at(i)
+					break
+					
+			top_discard_crabitat.card_in_slot = null
+			var col = top_discard_crabitat.get_node_or_null("Area2D/CollisionShape2D")
+			if col:
+				col.disabled = false
+			top_discard_crabitat.z_index = 10
+			player_hand.add_card_to_hand(top_discard_crabitat, card_movement.CARD_DEFAULT_SPEED)
+			rule_validator.show_event_feedback("Australian: Swapped for " + top_discard_crabitat.card_data.card_name + "!"),
+		func():
+			pass,
+		"Cancel"
+	)
 
 
 # BLUEBERRY: Choose to draw 1 card from the top of the discard pile
