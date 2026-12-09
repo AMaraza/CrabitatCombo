@@ -22,8 +22,8 @@ var is_initial_deal: bool = true
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	card_database = preload(CARD_DATABASE_PATH)
-	populate_deck()
-	#populate_spoofed_deck()
+	#populate_deck()
+	populate_spoofed_deck()
 	
 	# Use deferred call to give other modes (like PlayerHand) a fram to initialize
 	# their sizes and variables before drawing cards.
@@ -81,7 +81,7 @@ func populate_deck():
 func populate_spoofed_deck():
 	playing_deck.clear()
 	
-	playing_deck.append(card_database.HERMIT_CRABS[0])
+	playing_deck.append(card_database.HERMIT_CRABS[0]) # Starting face-up crab: Australian
 	playing_deck.append(card_database.HERMIT_CRABS[1])
 	playing_deck.append(card_database.HERMIT_CRABS[2])
 	update_deck_count()
@@ -161,6 +161,12 @@ func draw_card(card_drawn = null, face_down: bool = true):
 	target_slot.card = new_card # Link the physical card to the slot
 	new_card.card_in_slot = target_slot
 	
+	# Check what hermit crab is revealed for possible extra playing slot
+	if not face_down:
+		var hermit_mgr = get_node_or_null("../HermitAbilityManager")
+		if hermit_mgr:
+			hermit_mgr.on_hermit_revealed(new_card)
+	
 	# Animate/snap the card directly to the slot position
 	var tween = get_tree().create_tween()
 	# Match the field scale used when card is placed
@@ -170,7 +176,8 @@ func draw_card(card_drawn = null, face_down: bool = true):
 	tween.parallel().tween_property(new_card, "scale", Vector2(field_scale, field_scale), CARD_DRAW_SPEED)
 
 	# Turn off card collision so it acts like a placed card
-	new_card.get_node("Area2D/CollisionShape2D").disabled = true
+	# --- Commented out so that habitat cards can still be hovered over and clicked ---
+	# new_card.get_node("Area2D/CollisionShape2D").disabled = true
 	
 	update_deck_count()
 	rule_validator.refresh_board_visuals()

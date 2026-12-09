@@ -69,6 +69,11 @@ func _on_adopt_crab_button_pressed() -> void:
 		card_to_flip.set_face_down(false)
 		rule_validator.show_event_feedback("Adopted Crab: " + card_to_flip.card_data.card_name + "!")
 		
+		# Trigger ON_REVEAL & Passives when adopting a crab
+		var hermit_mgr = get_node_or_null("../HermitAbilityManager")
+		if hermit_mgr:
+			hermit_mgr.on_hermit_revealed(card_to_flip)
+		
 		# Check if this adoption wins the game
 		check_victory_condition()
 

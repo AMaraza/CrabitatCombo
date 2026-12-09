@@ -38,8 +38,15 @@ func calculate_card_position(index):
 
 
 func animate_card_to_position(card, new_position, speed):
-	var tween = get_tree().create_tween()
+	var normal_scale = Vector2(0.8, 0.8)
+	var card_movement = get_node_or_null("../CardMovement")
+	if card_movement:
+		normal_scale = Vector2(card_movement.CARD_NORMAL_SCALE, card_movement.CARD_NORMAL_SCALE)
+		
+	var tween = get_tree().create_tween().set_parallel(true)
+	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(card, "position", new_position, speed)
+	tween.tween_property(card, "scale", normal_scale, speed)
 
 
 func remove_card_from_hand(card):

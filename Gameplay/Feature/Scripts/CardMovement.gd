@@ -73,6 +73,9 @@ func _process(_delta: float) -> void:
 
 
 func start_drag(card):
+	# Prevent dragging cards that are already placed in a slot
+	if card.card_in_slot != null:
+		return
 	# Clear highlight if player drags the card (e.g. to discard)
 	set_combo_highlight(card, false)
 	card_being_dragged = card
@@ -157,6 +160,11 @@ func animate_card_to_discard(card: Node2D, duration: float = CARD_MOVE_SPEED) ->
 		card.queue_free()
 		return
 	
+	# Register discarded cards for Tracking top discarded card
+	var hermit_mgr = get_node_or_null("../HermitAbilityManager")
+	if hermit_mgr:
+		hermit_mgr.register_discarded_card(card)
+	
 	discard_z_index_tracker += 1
 	var assigned_z = discard_z_index_tracker
 	
@@ -231,6 +239,16 @@ func on_left_click_released():
 func on_hovered_over_card(card):
 	# Stops from working during animations
 	if turn_manager and turn_manager.is_animating():
+		return
+	
+	# Inspect revealed Hermit Crab ability on hover
+	if card.card_in_slot != null and "habitat_slot" in card.card_in_slot and card.card_in_slot.habitat_slot:
+		if not card.is_face_down and card.card_data is HermitCardData and card.card_data.ability_description != "":
+			var status = " (Used this turn)" if card.has_used_ability_this_turn else " (Click to Activate)"
+			if card.card_data.ability_trigger != HermitCardData.AbilityTrigger.ACTIVATED:
+				status = " (Passive/Auto)"
+			var msg = card.card_data.card_name + status + "\n" + card.card_data.ability_description
+			rule_validator.show_feedback(msg, Color(0.4, 0.95, 1.0), 3.0)
 		return
 	
 	if !is_hovering_on_card:
@@ -426,11 +444,22 @@ func play_combo_card_from_hand(combo_card: Node2D) -> bool:
 	var target_slot: Node2D = matched_slots[0] # Remaining slot where Combo card will go
 	var slot_to_remove: Node2D = matched_slots[1] # Slot removed from playing area
 	
-	# Animate both matched Crabitat cards to the Main Discard Pile
+	# Check Strawberry when clearing Crabitat cards
+	var hermit_mgr = get_node_or_null("../HermitAbilityManager")
+	var cards_to_process: Array[Node2D] = []
+	
+	# Animate both matched Crabitat cards to the Main Discard Pile (unless Strawberry intercepts)
 	for slot in matched_slots:
-		animate_card_to_discard(slot.card)
+		if is_instance_valid(slot.card):
+			cards_to_process.append(slot.card)
 		slot.card = null
 		slot.card_in_slot = false
+	
+	if hermit_mgr:
+		hermit_mgr.handle_crabitat_discards(cards_to_process)
+	else:
+		for c in cards_to_process:
+			animate_card_to_discard(c)
 	
 	# Remove the second slot from the playing area
 	var slot_area = slot_to_remove.get_node_or_null("Area2D")

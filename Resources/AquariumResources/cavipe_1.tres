@@ -10,4 +10,7 @@ number_in_deck = 1
 actions_to_play = 1
 order_numer = 7
 card_image = ExtResource("1_b2wwx")
+ability_description = "Choose to discard 1 card at the start of your turn before drawing."
+ability_trigger = 1
+ability_id = "cavipe"
 metadata/_custom_type_script = "uid://b7nggwfs8ofp"

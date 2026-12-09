@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" uid="uid://k1w0ajha02q0" path="res://Gameplay/Feature/Assets/Action Point.png" id="10_t5ocr"]
 [ext_resource type="PackedScene" uid="uid://b146r5j1iuq52" path="res://Gameplay/Feature/Scenes/MainDeckDiscard.tscn" id="11_hprgh"]
 [ext_resource type="PackedScene" uid="uid://21ok7pffcy8k" path="res://Gameplay/Feature/Scenes/ActionPoint.tscn" id="11_mqx7x"]
+[ext_resource type="Script" uid="uid://da3ap3hs6wpb2" path="res://Gameplay/Feature/Scripts/HermitAbilityManager.gd" id="11_ow8d7"]
 [ext_resource type="Script" uid="uid://bfy3acw34v4dm" path="res://Gameplay/Feature/Scripts/AquariumDeck.gd" id="11_uhlwh"]
 [ext_resource type="PackedScene" uid="uid://bit8ken6jlpwh" path="res://Gameplay/Feature/Scenes/AquariumDeckDiscard.tscn" id="12_nc7nw"]
 [ext_resource type="PackedScene" uid="uid://psagtrdfpds5" path="res://Gameplay/Feature/Scenes/PlayerHabitatSlot.tscn" id="14_u38pm"]
@@ -58,37 +59,30 @@ theme_override_font_sizes/font_size = 20
 
 [node name="FeedbackLabel" type="Label" parent="CanvasLayer" unique_id=921764195]
 visible = false
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -20.0
-offset_top = -330.0
-offset_right = 20.0
-offset_bottom = -281.0
+custom_minimum_size = Vector2(1200, 0)
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -220.0
+offset_bottom = -171.0
 grow_horizontal = 2
-grow_vertical = 0
+grow_vertical = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(1, 0.29411766, 0.2, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("2_qja8p")
 theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="TurnPopupLabel" type="Label" parent="CanvasLayer" unique_id=1432873798]
 visible = false
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -24.5
-offset_right = 20.0
-offset_bottom = 24.5
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 49.0
 grow_horizontal = 2
-grow_vertical = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.8862745, 0.4627451, 0.007843138, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -96,6 +90,7 @@ theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("2_qja8p")
 theme_override_font_sizes/font_size = 48
 theme_override_styles/normal = SubResource("StyleBoxTexture_sc802")
+horizontal_alignment = 1
 
 [node name="TargetSelectorPanel" type="PanelContainer" parent="CanvasLayer" unique_id=1115893589]
 visible = false
@@ -267,6 +262,9 @@ script = ExtResource("8_b1ruw")
 
 [node name="TurnManager" type="Node2D" parent="." unique_id=757272066]
 script = ExtResource("5_tv8ua")
+
+[node name="HermitAbilityManager" type="Node2D" parent="." unique_id=130169930]
+script = ExtResource("11_ow8d7")
 
 [node name="InputManager" type="Node2D" parent="." unique_id=476647309]
 script = ExtResource("6_jydus")

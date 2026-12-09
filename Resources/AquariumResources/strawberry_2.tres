@@ -10,4 +10,7 @@ number_in_deck = 1
 actions_to_play = 1
 order_numer = 20
 card_image = ExtResource("1_ds8kp")
+ability_description = "When discarding a Crabitat card you played, choose to put it back into your hand (cannot keep wild cards)."
+ability_trigger = 3
+ability_id = "strawberry"
 metadata/_custom_type_script = "uid://b7nggwfs8ofp"

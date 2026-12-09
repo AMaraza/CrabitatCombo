@@ -10,4 +10,6 @@ number_in_deck = 1
 actions_to_play = 1
 order_numer = 3
 card_image = ExtResource("1_ns46j")
+ability_description = "Discard a Crabitat card and replace it with the top Crabitat card in the discard pile."
+ability_id = "australian"
 metadata/_custom_type_script = "uid://b7nggwfs8ofp"

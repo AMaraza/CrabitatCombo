@@ -10,4 +10,7 @@ number_in_deck = 1
 actions_to_play = 1
 order_numer = 10
 card_image = ExtResource("1_g46om")
+ability_description = "Look at the top card of the draw deck and choose to place it on the bottom before you start your turn."
+ability_trigger = 1
+ability_id = "ecuadorian"
 metadata/_custom_type_script = "uid://b7nggwfs8ofp"

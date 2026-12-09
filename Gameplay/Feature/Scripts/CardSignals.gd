@@ -10,6 +10,7 @@ var is_face_down: bool = false
 # Tracks if combo card already gave a draw for aquarium deck
 var has_used_combo_draw: bool = false
 var flip_tween: Tween
+var has_used_ability_this_turn: bool = false
 
 @onready var outline_rect: ColorRect = get_node_or_null("OutlineRect")
 @export var card_image: Sprite2D
@@ -22,6 +23,16 @@ func _ready() -> void:
 	# All cards must be a child of CardMovement or this will error
 	get_parent().connect_card_signals(self)
 	update_visuals()
+
+
+# Per-Turn tracking & Cyan/Gold ready outline
+func set_hermit_ability_ready(is_ready: bool) -> void:
+	# Swap portrait outline dimensions to landscape for horizontal Hermit Crab cards
+	if is_ready and outline_rect.size.y > outline_rect.size.x:
+		outline_rect.size = Vector2(outline_rect.size.y, outline_rect.size.x)
+		outline_rect.position = -outline_rect.size / 2.0
+		outline_rect.color = Color(0.2, 0.9, 1.0, 1.0) if is_ready else Color(0.3, 1.0, 0.3, 1.0)
+		outline_rect.visible = is_ready
 
 
 func set_face_down(face_down: bool, animate: bool = true) -> void:
@@ -65,7 +76,13 @@ func set_face_down(face_down: bool, animate: bool = true) -> void:
 func update_visuals() -> void:
 	if not card_image:
 		return
-		
+	
+	# Rotate from vertical to horizontal to match habitat card
+	if card_data is HermitCardData:
+		var col_shape = get_node_or_null("Area2D/CollisionShape2D")
+		if col_shape:
+			col_shape.rotation = PI / 2.0
+	
 	if is_face_down:
 		if card_data is HermitCardData:
 			card_image.texture = card_back_texture

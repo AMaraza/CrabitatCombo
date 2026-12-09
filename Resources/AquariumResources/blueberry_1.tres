@@ -10,4 +10,6 @@ number_in_deck = 1
 actions_to_play = 1
 order_numer = 4
 card_image = ExtResource("1_epor6")
+ability_description = "Choose to draw 1 card from the top of the discard pile if that card wasn't placed by you."
+ability_id = "blueberry"
 metadata/_custom_type_script = "uid://b7nggwfs8ofp"

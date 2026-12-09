@@ -16,8 +16,8 @@ var playing_deck = []
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	card_database = preload(CARD_DATABASE_PATH)
-	populate_deck()
-	#populate_spoofed_deck()
+	#populate_deck()
+	populate_spoofed_deck()
 	
 	# Use deferred call to give other modes (like PlayerHand) a fram to initialize
 	# their sizes and variables before drawing cards.
@@ -30,9 +30,21 @@ func update_deck_count() -> void:
 
 
 func deal_starting_hand():
-	var starting_hand_size = 6
+	# Wait briefly so AquariumDeck's starting Hermit Crab lands in HabitatArea first
+	await get_tree().create_timer(0.25).timeout
 	
-	#print("Dealing starting hand of ", starting_hand_size, " cards...")
+	# Allow hand to deal up to 7 cards if player has purple pincher
+	var hermit_mgr = get_node_or_null("../HermitAbilityManager")
+	if hermit_mgr:
+		hermit_mgr.process_start_of_turn_abilities(_deal_initial_cards)
+	else:
+		_deal_initial_cards()
+
+
+func _deal_initial_cards() -> void:
+	var hermit_mgr = get_node_or_null("../HermitAbilityManager")
+	var bonus = hermit_mgr.get_bonus_hand_size() if hermit_mgr else 0
+	var starting_hand_size = MAX_HAND_SIZE + bonus
 	
 	for i in range(starting_hand_size):
 		# Wait so that dealing can be seen better
@@ -50,7 +62,10 @@ func refill_hand_to_limit() -> void:
 	if not player_hand:
 		return
 	
-	var cards_needed: int = MAX_HAND_SIZE - player_hand.player_hand.size()
+	# Apply Purple Pincher's Bonus Hand Size
+	var hermit_mgr = get_node_or_null("../HermitAbilityManager")
+	var bonus = hermit_mgr.get_bonus_hand_size() if hermit_mgr else 0
+	var cards_needed: int = (MAX_HAND_SIZE + bonus) - player_hand.player_hand.size()
 	
 	if cards_needed <= 0:
 		return
@@ -92,6 +107,9 @@ func populate_spoofed_deck():
 	playing_deck.append(card_database.COMBO_CARDS[6])
 	playing_deck.append(card_database.COMBO_CARDS[7])
 	playing_deck.append(card_database.CRABITAT_CARDS[0])
+	playing_deck.append(card_database.CRABITAT_CARDS[2])
+	playing_deck.append(card_database.CRABITAT_CARDS[3])
+	playing_deck.append(card_database.CRABITAT_CARDS[5])
 	update_deck_count()
 
 

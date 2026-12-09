@@ -73,17 +73,25 @@ func start_player_turn() -> void:
 	current_turn = TurnOwner.PLAYER
 	set_player_controls_enabled(true)
 	
-	if action_points:
-		action_points.reset_action_points()
-	
 	if turn_status_label:
 		turn_status_label.text = "Active Turn: Player 1"
 	
-	# Skip on the very first turn since DrawDeck.deal_starting_hand() already deals 6 cards
+	if action_points:
+		action_points.reset_action_points()
+	
+	# Reset cooldowns & run start-of-turn abilities
+	var hermit_mgr = get_node_or_null("../HermitAbilityManager")
+	if hermit_mgr:
+		hermit_mgr.on_turn_started()
+	
+	# Skip on the very first turn since DrawDeck.deal_starting_hand() handles Turn 1
 	if is_first_turn:
 		is_first_turn = false
 	elif draw_deck:
-		draw_deck.refill_hand_to_limit()
+		if hermit_mgr:
+			hermit_mgr.process_start_of_turn_abilities(func(): draw_deck.refill_hand_to_limit())
+		else:
+			draw_deck.refill_hand_to_limit()
 	
 	emit_signal("turn_changed", true)
 	show_turn_popup("PLAYER'S TURN")

@@ -10,4 +10,7 @@ number_in_deck = 1
 actions_to_play = 1
 order_numer = 16
 card_image = ExtResource("1_5lryd")
+ability_description = "Allows 1 extra Crabitat card on the table."
+ability_trigger = 2
+ability_id = "ruggie"
 metadata/_custom_type_script = "uid://b7nggwfs8ofp"

@@ -10,4 +10,7 @@ number_in_deck = 1
 actions_to_play = 1
 order_numer = 13
 card_image = ExtResource("1_6uggv")
+ability_description = "Allows 1 extra card in your hand."
+ability_trigger = 2
+ability_id = "purple_pincher"
 metadata/_custom_type_script = "uid://b7nggwfs8ofp"
