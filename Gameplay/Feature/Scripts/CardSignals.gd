@@ -50,7 +50,8 @@ func set_face_down(face_down: bool, animate: bool = true) -> void:
 	if flip_tween and flip_tween.is_running():
 		flip_tween.kill()
 	
-	var target_scale_x = abs(scale.x) if scale.x != 0 else 0.6
+	var default_scale = 0.8 if card_in_slot == null else 0.6
+	var target_scale_x = abs(scale.x) if scale.x != 0 else default_scale
 	var input_mgr = get_node_or_null("../../TurnManager")
 	if input_mgr and input_mgr.has_method("begin_animation"):
 		input_mgr.begin_animation()
@@ -59,13 +60,13 @@ func set_face_down(face_down: bool, animate: bool = true) -> void:
 	# Sets first half of the flip to start slowly and accelerate as the card turns edge-on
 	flip_tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	# Shrinks the card's horizontal scale making the card appear to rotate perpendicular
-	flip_tween.tween_property(self, "scale:x", 0.0, 0.11)
+	flip_tween.tween_property(self, "scale:x", 0.0, 0.18)
 	# When the card shrinks to 0, swaps the sprite texture between the card back and hermit front
 	flip_tween.tween_callback(update_visuals)
 	# Changes the curve for the second half so the card decelerates smoothly as it finishes turning face-up
 	flip_tween.set_ease(Tween.EASE_OUT)
 	# Expands the card back out to its normal width over 0.11 seconds, revealing the new texture
-	flip_tween.tween_property(self, "scale:x", target_scale_x, 0.11)
+	flip_tween.tween_property(self, "scale:x", target_scale_x, 0.18)
 	# Once the card is fully expanded, notifies TurnManager of animation completion and unlocks player input
 	flip_tween.tween_callback(func():
 		if input_mgr and input_mgr.has_method("end_animation"):

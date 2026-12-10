@@ -2,7 +2,7 @@ extends Node2D
 
 const CARD_SCENE_PATH = "res://Gameplay/Feature/Scenes/Card.tscn"
 const CARD_DATABASE_PATH = "res://card_database.gd"
-const CARD_DRAW_SPEED = 0.3
+const CARD_DRAW_SPEED = 0.55 # Up from 0.3 for a smoother glide into hand
 const DECK_POSITION = [1100, 700]
 const MAX_HAND_SIZE: int = 6
 
@@ -16,8 +16,8 @@ var playing_deck = []
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	card_database = preload(CARD_DATABASE_PATH)
-	#populate_deck()
-	populate_spoofed_deck()
+	populate_deck()
+	#populate_spoofed_deck()
 	
 	# Use deferred call to give other modes (like PlayerHand) a fram to initialize
 	# their sizes and variables before drawing cards.
@@ -71,7 +71,7 @@ func refill_hand_to_limit() -> void:
 		return
 	
 	for i in range(cards_needed):
-		await get_tree().create_timer(0.15).timeout
+		await get_tree().create_timer(0.25).timeout
 		if playing_deck.size() > 0:
 			draw_card()
 		else:
@@ -150,11 +150,16 @@ func draw_card():
 	$"../PlayerHand".add_card_to_hand(new_card, CARD_DRAW_SPEED)
 	current_player_script.cards_in_hand += 1
 	
-	# Flip to the front side as the card lands in the player's hand
+	# Trigger the flip mid-flight so cards cascade face-up as they arrive in hand
+	get_tree().create_timer(CARD_DRAW_SPEED * 0.45).timeout.connect(func():
+		if is_instance_valid(new_card):
+			new_card.set_face_down(false, true)
+	)
+	
+	# Reset resting z_index once the card settles in hand
 	get_tree().create_timer(CARD_DRAW_SPEED).timeout.connect(func():
 		if is_instance_valid(new_card):
 			new_card.z_index = 10
-			new_card.set_face_down(false, true)
 	)
 	
 	update_deck_count()

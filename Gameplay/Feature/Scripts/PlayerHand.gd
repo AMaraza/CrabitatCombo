@@ -46,7 +46,11 @@ func animate_card_to_position(card, new_position, speed):
 	var tween = get_tree().create_tween().set_parallel(true)
 	tween.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(card, "position", new_position, speed)
-	tween.tween_property(card, "scale", normal_scale, speed)
+	
+	# Tween scale:y so scale:x remains free for 2D card flip animations
+	tween.tween_property(card, "scale:y", normal_scale.y, speed)
+	if not ("flip_tween" in card and card.flip_tween and card.flip_tween.is_running()):
+		tween.tween_property(card, "scale:x", normal_scale.x, speed)
 
 
 func remove_card_from_hand(card):
