@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://b8outrfxcw6mh"]
+
+[ext_resource type="Script" uid="uid://ha0sbnnfsabk" path="res://Opponent/opponent_states.gd" id="1_hfgx0"]
+
+[node name="OpponentTest" type="Node2D" unique_id=1973982672]
+script = ExtResource("1_hfgx0")
