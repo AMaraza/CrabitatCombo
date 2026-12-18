@@ -11,6 +11,7 @@ var is_face_down: bool = false
 var has_used_combo_draw: bool = false
 var flip_tween: Tween
 var has_used_ability_this_turn: bool = false
+var pulse_tween: Tween
 
 @onready var outline_rect: ColorRect = get_node_or_null("OutlineRect")
 @export var card_image: Sprite2D
@@ -108,8 +109,34 @@ func set_combo_draw_ready(is_ready: bool) -> void:
 
 # Helper method for use with outline shader attached to CardImage Material
 func set_outline(enabled: bool) -> void:
-	if outline_rect:
-		outline_rect.visible = enabled
+	#if outline_rect:
+		#outline_rect.visible = enabled
+	if pulse_tween and pulse_tween.is_running():
+		pulse_tween.kill()
+		
+	if not outline_rect:
+		return
+		
+	if enabled:
+		outline_rect.color = Color(0.25, 1.0, 0.35, 1.0)
+		outline_rect.visible = true
+		
+		# Gently pulse both the outline opacity and the slotted card's scale
+		var base_scale := Vector2(0.6, 0.6)
+		var pulse_scale := Vector2(0.66, 0.66)
+		scale = base_scale
+		
+		pulse_tween = create_tween().set_loops()
+		pulse_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		pulse_tween.tween_property(self, "scale", pulse_scale, 0.45)
+		pulse_tween.parallel().tween_property(outline_rect, "modulate:a", 0.35, 0.45)
+		pulse_tween.tween_property(self, "scale", base_scale, 0.45)
+		pulse_tween.parallel().tween_property(outline_rect, "modulate:a", 1.0, 0.45)
+	else:
+		outline_rect.visible = false
+		outline_rect.modulate.a = 1.0
+		if card_in_slot != null and not ("habitat_slot" in card_in_slot and card_in_slot.habitat_slot):
+			scale = Vector2(0.6, 0.6)
 
 
 func _on_area_2d_mouse_entered() -> void:
