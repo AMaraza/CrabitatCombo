@@ -251,6 +251,10 @@ func on_hovered_over_card(card):
 			rule_validator.show_feedback(msg, Color(0.4, 0.95, 1.0), 3.0)
 		return
 	
+	# Prevent ANY slotted card (Habitat, Playing Field, or Discard) from enlarging
+	if card.card_in_slot != null:
+		return
+	
 	if !is_hovering_on_card:
 		is_hovering_on_card = true
 		# Original y position updated populated here to avoid card creeping bug
@@ -273,6 +277,8 @@ func on_hovered_off_card(card):
 
 # If hovered = true, enlarge card, move up, and normal size if false and move to original position
 func highlight_card(card, hovered):
+	if hovered and card.card_in_slot != null:
+		return
 	if hovered:
 		card.scale = Vector2(CARD_ENLARGED_SCALE, CARD_ENLARGED_SCALE)
 		card.position.y = original_y_position - CARD_Y_MOVEMENT
