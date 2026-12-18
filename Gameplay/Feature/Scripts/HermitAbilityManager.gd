@@ -263,19 +263,19 @@ func _prompt_ecuadorian(next_step: Callable) -> void:
 	var top_card_data: CardData = draw_deck.playing_deck[0]
 	var options: Array[Dictionary] = [
 		{
-			"label": "Keep " + top_card_data.card_name + " on Top",
+			"label": "Keep on Top",
 			"callback": func():
 				rule_validator.show_event_feedback("Ecuadorian: Kept " + top_card_data.card_name + " on top.")
 				next_step.call()},
 		{
-			"label": "Move " + top_card_data.card_name + " to Bottom",
+			"label": "Move to Bottom",
 			"callback": func():
 				draw_deck.playing_deck.remove_at(0)
 				draw_deck.playing_deck.append(top_card_data)
 				rule_validator.show_event_feedback("Ecuadorian: Moved " + top_card_data.card_name + " to bottom of deck.")
 				next_step.call()}
 	]
-	_show_choice_popup("Ecuadorian Ability: Top card of Draw Deck is '" + top_card_data.card_name + "'", options)
+	_show_choice_popup("Ecuadorian Ability: Top Card of Draw Deck", options, top_card_data.card_image)
 
 
 # CAVIPE: Choose to discard 1 card at the start of your turn before drawing
@@ -445,7 +445,7 @@ func _get_available_revealed_crab(target_id: String) -> Node2D:
 	return null
 
 
-func _show_choice_popup(prompt_text: String, options: Array[Dictionary]) -> void:
+func _show_choice_popup(prompt_text: String, options: Array[Dictionary], preview_texture: Texture2D = null) -> void:
 		if not choice_panel or not prompt_label or not button_container:
 			return
 		
@@ -453,6 +453,26 @@ func _show_choice_popup(prompt_text: String, options: Array[Dictionary]) -> void
 			turn_manager.begin_animation()
 		
 		prompt_label.text = prompt_text
+		
+		# Find or create a TextureRect to display the peeked card image
+		var vbox = prompt_label.get_parent()
+		var preview_rect: TextureRect = vbox.get_node_or_null("CardPreviewRect")
+		if not preview_rect:
+			preview_rect = TextureRect.new()
+			preview_rect.name = "CardPreviewRect"
+			preview_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			preview_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			preview_rect.custom_minimum_size = Vector2(180, 250) # Adjust size to fit your UI
+			preview_rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			vbox.add_child(preview_rect)
+			vbox.move_child(preview_rect, prompt_label.get_index() + 1)
+		
+		if preview_rect:
+			preview_rect.texture = preview_texture
+			preview_rect.visible = true
+		else:
+			preview_rect.visible = false
+		
 		for child in button_container.get_children():
 			child.queue_free()
 		
@@ -461,6 +481,7 @@ func _show_choice_popup(prompt_text: String, options: Array[Dictionary]) -> void
 			btn.text = opt["label"]
 			var cb: Callable = opt["callback"]
 			btn.pressed.connect(func():
+				preview_rect.visible = false
 				choice_panel.visible = false
 				if turn_manager:
 					turn_manager.end_animation()

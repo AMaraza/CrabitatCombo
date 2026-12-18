@@ -81,7 +81,7 @@ func populate_deck():
 func populate_spoofed_deck():
 	playing_deck.clear()
 	
-	playing_deck.append(card_database.HERMIT_CRABS[0]) # Starting face-up crab: Australian
+	playing_deck.append(card_database.HERMIT_CRABS[19]) # Starting face-up crab: Australian
 	playing_deck.append(card_database.HERMIT_CRABS[1])
 	playing_deck.append(card_database.HERMIT_CRABS[2])
 	update_deck_count()
