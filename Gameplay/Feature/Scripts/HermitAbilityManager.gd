@@ -124,7 +124,7 @@ func try_activate_crab_ability(crab_card: Node2D) -> void:
 	
 	var data: HermitCardData = crab_card.card_data
 	if data.ability_trigger != HermitCardData.AbilityTrigger.ACTIVATED:
-		rule_validator.show_event_feedback(data.card_name + "'s ability is " + data.ability_description, Color(0.4, 0.95, 1.0), 3.0)
+		rule_validator.show_event_feedback(data.card_name + "'s ability is " + data.ability_description, 3.0)
 		return
 	if data.once_per_turn and crab_card.has_used_ability_this_turn:
 		rule_validator.show_rejection_feedback(data.card_name + "'s ability was already used this turn!")

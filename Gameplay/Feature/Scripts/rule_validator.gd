@@ -37,12 +37,12 @@ func show_feedback(message: String, color: Color = Color(1.0, 0.35, 0.35), durat
 
 
 # Displays an on-screen banner explaining why an action was rejected
-func show_rejection_feedback(reason: String, duration: float = 4.0) -> void:
+func show_rejection_feedback(reason: String, duration: float = 3.0) -> void:
 	show_feedback(reason, Color(1.0, 0.35, 0.35), duration)
 
 
-func show_event_feedback(message: String, duration: float = 4.0) -> void:
-	show_feedback(message, Color(1.0, 0.35, 0.35), duration)
+func show_event_feedback(message: String, duration: float = 3.0) -> void:
+	show_feedback(message, Color(0.45, 1.0, 0.55), duration)
 
 
 # Helper to block actions when it isn't the player's turn or a popup is open
