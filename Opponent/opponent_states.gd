@@ -48,23 +48,35 @@ var hand: Array = [
 	{"name": "Play Sand", "type": CRABITAT},
 	{"name": "Coconut Fiber", "type": CRABITAT},
 	{"name": "Substrate", "type": COMBO},
-	{"name": "Aquarium Card 1", "type": AQUARIUM},
-	{"name": "Aquarium Card 2", "type": AQUARIUM},
 	{"name": "Chirping Crab", "type": ABILITY},
 	{"name": "Trap Card", "type": TRAP}
 ]
 
 
 # ============================================================
-# AI PLAYING AREA
+# AQUARIUM DECK
+# ============================================================
+
+var aquarium_deck: Array = [
+	{"name": "Aquarium 1"},
+	{"name": "Aquarium 2"},
+	{"name": "Aquarium 3"},
+	{"name": "Aquarium 4"},
+	{"name": "Aquarium 5"}
+]
+
+
+# ============================================================
+# PLAYING AREA
 # ============================================================
 
 var crabitat_cards_in_play: int = 0
 var combo_cards_in_play: int = 0
-var aquarium_cards_in_play: int = 0
-var revealed_hermit_crabs: int = 0
 
+# Starting Aquarium and Hermit Crab are already revealed.
+var aquarium_cards_in_play: int = 1
 var face_down_aquariums: int = 0
+var revealed_hermit_crabs: int = 1
 
 
 # ============================================================
@@ -72,6 +84,7 @@ var face_down_aquariums: int = 0
 # ============================================================
 
 func _ready():
+
 	print("\n========================================")
 	print("       CRABITAT COMBO - AI TURN")
 	print("========================================\n")
@@ -81,6 +94,12 @@ func _ready():
 	for card in hand:
 		print(" - ", card.name)
 
+	print("\nStarting Board:")
+	print("Aquariums: ", aquarium_cards_in_play)
+	print("Revealed Hermit Crabs: ", revealed_hermit_crabs)
+
+	print("\nAquarium Deck: ", aquarium_deck.size(), " cards")
+
 	print("\n========================================\n")
 
 
@@ -89,6 +108,7 @@ func _ready():
 # ============================================================
 
 func _process(_delta):
+
 	match current_state:
 
 		AIState.START_TURN:
@@ -121,6 +141,7 @@ func _process(_delta):
 # ============================================================
 
 func start_turn():
+
 	print("\n[AI] Starting turn.")
 
 	action_points = starting_action_points
@@ -131,45 +152,45 @@ func start_turn():
 
 
 # ============================================================
-# EVALUATE HAND
+# EVALUATE AVAILABLE ACTIONS
 # ============================================================
 
 func evaluate_hand():
 
-	print("\n[AI] Evaluating hand...")
+	print("\n[AI] Evaluating available actions...")
 
-	# Priority 1: Establish habitat.
+	# Priority 1: Play Crabitat cards.
 	if find_card(CRABITAT) != -1:
-		print("[AI] Decision: Play a Crabitat card.")
+		print("[AI] Decision: Play Crabitat card.")
 		current_state = AIState.PLAY_CRABITAT
 		return
 
-	# Priority 2: Establish valid combos.
+	# Priority 2: Play valid Combo cards.
 	if find_card(COMBO) != -1 and can_play_combo():
-		print("[AI] Decision: Play a Combo card.")
+		print("[AI] Decision: Play Combo card.")
 		current_state = AIState.PLAY_COMBO
 		return
 
-	# Priority 3: Draw an Aquarium card.
-	if find_card(AQUARIUM) != -1 and can_draw_aquarium():
-		print("[AI] Decision: Draw an Aquarium card.")
+	# Priority 3: Consider drawing an Aquarium.
+	if can_draw_aquarium():
+		print("[AI] Decision: Draw Aquarium card.")
 		current_state = AIState.DRAW_AQUARIUM
 		return
 
-	# Priority 4: Reveal a Hermit Crab.
-	if face_down_aquariums > 0 and can_flip_aquarium():
-		print("[AI] Decision: Flip an Aquarium card.")
+	# Priority 4: Consider flipping an Aquarium.
+	if can_flip_aquarium():
+		print("[AI] Decision: Reveal Hermit Crab.")
 		current_state = AIState.FLIP_AQUARIUM
 		return
 
 	# Priority 5: Activate available abilities.
 	if find_card(ABILITY) != -1 and revealed_hermit_crabs > 0:
-		print("[AI] Decision: Activate a Hermit Crab ability.")
+		print("[AI] Decision: Activate Hermit Crab ability.")
 		current_state = AIState.ACTIVATE_ABILITY
 		return
 
-	# No more valid actions.
 	print("[AI] No more valid actions available.")
+
 	current_state = AIState.END_TURN
 
 
@@ -206,9 +227,8 @@ func play_crabitat():
 func can_play_combo() -> bool:
 
 	# SAMPLE RULE:
-	# Each Combo requires two previously unused Crabitat cards.
-	#
-	# Replace this with actual Crabitat matching rules later.
+	# Each Combo requires two previously unused
+	# Crabitat cards.
 
 	var required_crabitats = (combo_cards_in_play + 1) * 2
 
@@ -242,23 +262,22 @@ func play_combo():
 
 
 # ============================================================
-# AQUARIUM VALIDATION
+# AQUARIUM DRAW VALIDATION
 # ============================================================
 
 func can_draw_aquarium() -> bool:
 
-	# First Aquarium is free.
-	if aquarium_cards_in_play == 0:
-		return true
+	if aquarium_deck.is_empty():
+		return false
 
-	# Additional Aquariums require:
-	# 1. One Combo per Aquarium already in play.
-	# 2. One available action point.
+	# Every additional Aquarium requires one Combo
+	# per Aquarium already in the habitat.
 
 	if combo_cards_in_play < aquarium_cards_in_play:
 		print("[AI] Cannot draw Aquarium: Insufficient Combos.")
 		return false
 
+	# Every additional Aquarium costs one AP.
 	if action_points < 1:
 		print("[AI] Cannot draw Aquarium: Insufficient AP.")
 		return false
@@ -276,29 +295,20 @@ func draw_aquarium():
 		current_state = AIState.EVALUATE_HAND
 		return
 
-	var index = find_card(AQUARIUM)
+	print("\n[AI] Drawing Aquarium from deck.")
 
-	if index == -1:
-		current_state = AIState.EVALUATE_HAND
-		return
+	var card = aquarium_deck.pop_front()
 
-	var card = hand[index]
+	# All Aquarium draws during gameplay cost one AP.
+	action_points -= 1
 
-	print("\n[AI] Drawing Aquarium: ", card.name)
-
-	hand.remove_at(index)
-
-	# Additional Aquarium draws cost one AP.
-	if aquarium_cards_in_play > 0:
-		action_points -= 1
-		print("[AI] Spent 1 AP drawing Aquarium.")
-
-	aquarium_cards_in_play += 1
+	# Place Aquarium face-down in habitat.
 	face_down_aquariums += 1
+	aquarium_cards_in_play += 1
 
-	print("[AI] Aquariums in play: ",
-		aquarium_cards_in_play)
+	print("[AI] Placed ", card.name, " face-down in habitat.")
 
+	print("[AI] Aquariums in play: ", aquarium_cards_in_play)
 	print("[AI] Remaining AP: ", action_points)
 
 	current_state = AIState.EVALUATE_HAND
@@ -310,11 +320,12 @@ func draw_aquarium():
 
 func can_flip_aquarium() -> bool:
 
-	# First revealed Hermit Crab is free.
-	if revealed_hermit_crabs == 0:
-		return true
+	if face_down_aquariums <= 0:
+		return false
 
-	# Subsequent flips cost one AP.
+	# Starting Hermit Crab is already revealed.
+	# Every subsequent flip costs one AP.
+
 	return action_points >= 1
 
 
@@ -324,21 +335,19 @@ func can_flip_aquarium() -> bool:
 
 func flip_aquarium():
 
-	if face_down_aquariums <= 0 or not can_flip_aquarium():
+	if not can_flip_aquarium():
 		current_state = AIState.EVALUATE_HAND
 		return
 
 	print("\n[AI] Flipping Aquarium card.")
 
-	# Subsequent Hermit Crab reveals cost one AP.
-	if revealed_hermit_crabs > 0:
-		action_points -= 1
-		print("[AI] Spent 1 AP flipping Aquarium.")
+	action_points -= 1
 
 	face_down_aquariums -= 1
 	revealed_hermit_crabs += 1
 
 	print("[AI] Hermit Crab revealed!")
+
 	print("[AI] Revealed Hermit Crabs: ",
 		revealed_hermit_crabs)
 
@@ -411,7 +420,8 @@ func end_turn():
 	print("Revealed Hermit Crabs: ", revealed_hermit_crabs)
 	print("Face-Down Aquariums: ", face_down_aquariums)
 
-	print("\nRemaining Action Points: ", action_points)
+	print("\nAquarium Deck Remaining: ", aquarium_deck.size())
+	print("Remaining Action Points: ", action_points)
 
 	print("\n[AI] Turn completed successfully.")
 
